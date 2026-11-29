@@ -18,6 +18,33 @@
   </div>
 
   <div class="flex flex-wrap items-center gap-2">
+    <!-- Selector de modo de grabación automática por movimiento -->
+    @if (activeConfig()) {
+      <div class="flex items-center gap-1.5 bg-slate-900/90 px-2.5 py-1 rounded-xl border border-slate-700/80">
+        <i
+          class="pi text-xs"
+          [class.pi-video]="operationMode() === 'live_only'"
+          [class.text-slate-400]="operationMode() === 'live_only'"
+          [class.pi-circle-fill]="operationMode() !== 'live_only'"
+          [class.text-amber-400]="operationMode() === 'record_fixed'"
+          [class.text-emerald-400]="operationMode() === 'record_tracking'"
+        ></i>
+        <select
+          data-testid="operation-mode-select"
+          aria-label="Modo de grabación"
+          [ngModel]="operationMode()"
+          (ngModelChange)="onSelectOperationMode($event)"
+          class="bg-transparent text-xs font-medium text-slate-200 focus:outline-none cursor-pointer pr-1"
+        >
+          @for (mode of operationModeOptions; track mode.value) {
+            <option [value]="mode.value" class="bg-slate-900 text-slate-100">
+              {{ mode.label }}
+            </option>
+          }
+        </select>
+      </div>
+    }
+
     <!-- Selector de calidad de streaming -->
     <div class="flex items-center gap-1.5 bg-slate-900/90 px-2.5 py-1 rounded-xl border border-slate-700/80">
       <i class="pi pi-sliders-h text-blue-400 text-xs"></i>
@@ -36,15 +63,18 @@
       </select>
     </div>
 
-    @if (activeConfig(); as cfg) {
-      <div class="flex items-center gap-2 bg-slate-900/90 px-2.5 py-1.5 rounded-xl border border-slate-700/80">
-        <span class="text-xs font-medium text-slate-300">Auto-Tracking:</span>
-        <p-toggleswitch
-          [ngModel]="cfg.ptz.auto_tracking"
-          (ngModelChange)="onToggleAutoTracking($event)"
-        />
-      </div>
-    }
+    <!-- Botón manual Reconectar cámara -->
+    <p-button
+      data-testid="live-reconnect-btn"
+      icon="pi pi-refresh"
+      label="Reconectar"
+      severity="secondary"
+      size="small"
+      [outlined]="true"
+      [loading]="reconnecting()"
+      styleClass="!px-2.5 !py-1 !text-xs !rounded-xl"
+      (onClick)="onManualReconnect()"
+    />
   </div>
 </div>
 
@@ -90,6 +120,17 @@
             }
           </select>
         }
+
+        <button
+          type="button"
+          data-testid="hud-reconnect-btn"
+          aria-label="Reconectar cámara"
+          title="Reconectar cámara"
+          (click)="onManualReconnect()"
+          class="sentinel-glass w-10 h-10 rounded-xl flex items-center justify-center text-white hover:bg-slate-800/90 active:scale-95 transition"
+        >
+          <i class="pi pi-refresh text-sm" [class.pi-spin]="reconnecting()"></i>
+        </button>
 
         <button
           type="button"
