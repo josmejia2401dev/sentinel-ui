@@ -13,20 +13,25 @@ import {
 import { FormsModule } from '@angular/forms';
 import { SelectModule } from 'primeng/select';
 import { TagModule } from 'primeng/tag';
-import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { ButtonModule } from 'primeng/button';
 import {
   CameraConfig,
   CameraLiveStatus,
+  OperationMode,
   StreamQuality,
 } from '../../../../core/models/nvr.models';
 import { FullscreenService } from '../../../../core/services/fullscreen.service';
 import { STREAM_QUALITY_OPTIONS } from '../../../../core/services/stream-quality.service';
 
+export interface OperationModeOption {
+  value: OperationMode;
+  label: string;
+}
+
 @Component({
   selector: 'app-live-player',
   standalone: true,
-  imports: [FormsModule, SelectModule, TagModule, ToggleSwitchModule, ButtonModule],
+  imports: [FormsModule, SelectModule, TagModule, ButtonModule],
   templateUrl: './live-player.component.html',
   styleUrl: './live-player.component.css',
 })
@@ -43,13 +48,22 @@ export class LivePlayerComponent {
   readonly streamUrl = input<string>('');
   readonly selectedQuality = input<StreamQuality>('auto');
   readonly activeQualityLabel = input<string>('Auto (HD)');
+  readonly operationMode = input<OperationMode>('record_tracking');
+  readonly reconnecting = input<boolean>(false);
 
   readonly cameraChanged = output<string>();
-  readonly autoTrackingToggled = output<boolean>();
+  readonly operationModeChanged = output<OperationMode>();
   readonly qualityChanged = output<StreamQuality>();
   readonly retryRequested = output<void>();
+  readonly reconnectCameraRequested = output<boolean>();
 
   readonly qualityOptions = STREAM_QUALITY_OPTIONS;
+  readonly operationModeOptions: OperationModeOption[] = [
+    { value: 'live_only', label: 'Solo en vivo' },
+    { value: 'record_fixed', label: 'Grabación sin seguimiento' },
+    { value: 'record_tracking', label: 'Grabación con seguimiento' },
+  ];
+
   readonly streamError = signal<boolean>(false);
   readonly fsTargetId = 'sentinel-live-stream';
 
@@ -62,7 +76,36 @@ export class LivePlayerComponent {
       }
     });
 
+    const onVisibilityChange = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        if (this.selectedCamId()) {
+          this.streamError.set(false);
+          this.reconnectCameraRequested.emit(false);
+        }
+      }
+    };
+
+    const onOnline = () => {
+      if (this.selectedCamId()) {
+        this.streamError.set(false);
+        this.reconnectCameraRequested.emit(false);
+      }
+    };
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibilityChange);
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', onOnline);
+    }
+
     this.destroyRef.onDestroy(() => {
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      }
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('online', onOnline);
+      }
       if (this.reconnectTimer) {
         clearTimeout(this.reconnectTimer);
       }
@@ -81,12 +124,21 @@ export class LivePlayerComponent {
     this.cameraChanged.emit(camId);
   }
 
-  onToggleAutoTracking(enabled: boolean): void {
-    this.autoTrackingToggled.emit(enabled);
+  onSelectOperationMode(mode: OperationMode): void {
+    this.operationModeChanged.emit(mode);
   }
 
   onSelectQuality(quality: StreamQuality): void {
     this.qualityChanged.emit(quality);
+  }
+
+  onManualReconnect(): void {
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    this.streamError.set(false);
+    this.reconnectCameraRequested.emit(true);
   }
 
   toggleFullscreen(): void {
