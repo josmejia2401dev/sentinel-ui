@@ -9,10 +9,13 @@
         [streamUrl]="streamUrl()"
         [selectedQuality]="qualityService.selectedQuality()"
         [activeQualityLabel]="qualityService.activeLabel()"
+        [operationMode]="operationMode()"
+        [reconnecting]="reconnectingCamera()"
         (cameraChanged)="onCameraChange($event)"
-        (autoTrackingToggled)="toggleAutoTracking($event)"
+        (operationModeChanged)="setOperationMode($event)"
         (qualityChanged)="onQualityChange($event)"
         (retryRequested)="onStreamRetry()"
+        (reconnectCameraRequested)="reconnectCamera($event)"
       />
 
       @if (activeCamera()?.ptz_enabled) {
