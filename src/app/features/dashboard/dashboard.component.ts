@@ -8,6 +8,7 @@ import {
   CameraConfig,
   CameraLiveStatus,
   DetectionEvent,
+  OperationMode,
   StreamQuality,
 } from '../../core/models/nvr.models';
 import { LivePlayerComponent } from './components/live-player/live-player.component';
@@ -44,6 +45,7 @@ export class DashboardComponent implements OnInit {
   readonly recentEvents = signal<DetectionEvent[]>([]);
   readonly selectedCamId = signal<string>('');
   readonly savingHome = signal<boolean>(false);
+  readonly reconnectingCamera = signal<boolean>(false);
   readonly streamNonce = signal<number>(0);
 
   readonly playerVisible = signal<boolean>(false);
@@ -56,6 +58,14 @@ export class DashboardComponent implements OnInit {
   readonly activeConfig = computed(
     () => this.allConfigs().find((c) => c.id === this.selectedCamId()) || null
   );
+
+  readonly operationMode = computed<OperationMode>(() => {
+    const cfg = this.activeConfig();
+    if (!cfg || !cfg.detection.record_clip) {
+      return 'live_only';
+    }
+    return cfg.ptz.auto_tracking ? 'record_tracking' : 'record_fixed';
+  });
 
   readonly streamUrl = computed(() => {
     const id = this.selectedCamId();
@@ -95,6 +105,91 @@ export class DashboardComponent implements OnInit {
   onStreamRetry(): void {
     this.qualityService.reportStreamDegradation();
     this.streamNonce.update((n) => n + 1);
+  }
+
+  reconnectCamera(restartBackend: boolean): void {
+    const camId = this.selectedCamId();
+    if (!camId) return;
+
+    // Reconexión rápida del navegador (ej. al volver a Chrome tras bloqueo o cambio de app)
+    if (!restartBackend) {
+      this.streamNonce.update((n) => n + 1);
+      this.loadCameras();
+      return;
+    }
+
+    // Reconexión completa: reinicia el hilo RTSP en el backend y refresca el stream
+    this.reconnectingCamera.set(true);
+    this.cameraService.reconnectCamera(camId).subscribe({
+      next: () => {
+        setTimeout(() => {
+          this.reconnectingCamera.set(false);
+          this.streamNonce.update((n) => n + 1);
+          this.loadCameras();
+          this.toast.add({
+            severity: 'success',
+            summary: 'Cámara reconectada',
+            detail: 'Flujo RTSP y vista en vivo reiniciados',
+          });
+        }, 500);
+      },
+      error: (err) => {
+        this.reconnectingCamera.set(false);
+        this.streamNonce.update((n) => n + 1);
+        this.toast.add({
+          severity: 'warn',
+          summary: 'Stream refrescado',
+          detail: err.error?.detail || 'Se refrescó la vista en vivo en el navegador',
+        });
+      },
+    });
+  }
+
+  setOperationMode(mode: OperationMode): void {
+    const cfg = this.activeConfig();
+    if (!cfg) return;
+
+    const updated: CameraConfig = structuredClone(cfg);
+    if (mode === 'live_only') {
+      updated.detection.record_clip = false;
+      updated.detection.detect_motion = false;
+      updated.ptz.auto_tracking = false;
+    } else if (mode === 'record_fixed') {
+      updated.detection.record_clip = true;
+      updated.detection.detect_motion = true;
+      updated.ptz.auto_tracking = false;
+    } else {
+      updated.detection.record_clip = true;
+      updated.detection.detect_motion = true;
+      updated.ptz.auto_tracking = true;
+    }
+
+    const modeLabels: Record<OperationMode, string> = {
+      live_only: 'Solo en vivo (sin grabación automática)',
+      record_fixed: 'Grabación por movimiento sin seguimiento (cámara fija)',
+      record_tracking: 'Grabación por movimiento con seguimiento PTZ activo',
+    };
+
+    this.cameraService.updateConfig(updated.id, updated).subscribe({
+      next: (res) => {
+        this.allConfigs.update((list) =>
+          list.map((item) => (item.id === res.camera.id ? res.camera : item))
+        );
+        this.loadCameras();
+        this.toast.add({
+          severity: 'info',
+          summary: 'Modo de grabación actualizado',
+          detail: modeLabels[mode],
+        });
+      },
+      error: (err) => {
+        this.toast.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: err.error?.detail || 'No se pudo cambiar el modo de grabación',
+        });
+      },
+    });
   }
 
   loadEvents(): void {
@@ -169,33 +264,6 @@ export class DashboardComponent implements OnInit {
           severity: 'error',
           summary: 'No se pudo fijar posición',
           detail: err.error?.detail || 'La cámara no respondió al guardado ONVIF',
-        });
-      },
-    });
-  }
-
-  toggleAutoTracking(enabled: boolean): void {
-    const cfg = this.activeConfig();
-    if (!cfg) return;
-    const updated: CameraConfig = structuredClone(cfg);
-    updated.ptz.auto_tracking = enabled;
-
-    this.cameraService.updateConfig(updated.id, updated).subscribe({
-      next: (res) => {
-        this.allConfigs.update((list) =>
-          list.map((item) => (item.id === res.camera.id ? res.camera : item))
-        );
-        this.toast.add({
-          severity: 'info',
-          summary: 'Auto-Tracking actualizado',
-          detail: enabled ? 'Seguimiento automático activado' : 'Seguimiento automático pausado',
-        });
-      },
-      error: (err) => {
-        this.toast.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: err.error?.detail || 'No se pudo cambiar Auto-Tracking',
         });
       },
     });
