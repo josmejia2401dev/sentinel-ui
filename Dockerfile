@@ -2,8 +2,8 @@
 FROM node:20-alpine AS builder
 WORKDIR /app
 
-COPY package*.json ./
-RUN npm ci
+COPY package.json ./
+RUN npm install --registry=https://registry.npmjs.org/ --no-audit --no-fund
 
 COPY . .
 RUN npx ng build --configuration production --output-path=dist/sentinel-ui
