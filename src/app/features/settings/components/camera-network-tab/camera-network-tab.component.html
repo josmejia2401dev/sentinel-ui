@@ -1,0 +1,53 @@
+<div class="flex flex-col gap-4 pt-4">
+  <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
+    <div>
+      <div class="text-sm font-medium text-white">Interfaz de Red de la Cámara (ONVIF)</div>
+      <div class="text-xs text-slate-400">
+        Consulta la MAC real o asigna una IP estática directamente en el dispositivo
+      </div>
+    </div>
+    <p-button
+      label="Leer Red"
+      icon="pi pi-search"
+      size="small"
+      severity="secondary"
+      [loading]="loadingNet()"
+      (onClick)="fetchNetworkInfo()"
+    />
+  </div>
+
+  @if (netInfo(); as net) {
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-950/60 p-4 rounded-lg border border-slate-800">
+      <div class="flex flex-col gap-1">
+        <span class="text-xs text-slate-400">Dirección MAC (para reserva en Router)</span>
+        <span class="font-mono text-sm font-bold text-emerald-400">{{ net.mac_address }}</span>
+      </div>
+      <div class="flex flex-col gap-1">
+        <span class="text-xs text-slate-400">Modo Actual en Cámara</span>
+        <span class="text-sm text-slate-200">{{ net.dhcp ? 'Automático (DHCP)' : 'IP Estática' }}</span>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-medium text-slate-300">Nueva IP Fija</label>
+        <input pInputText [(ngModel)]="net.ip_address" placeholder="192.168.1.150" class="font-mono" />
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-medium text-slate-300">Puerta de Enlace (Gateway)</label>
+        <input pInputText [(ngModel)]="net.gateway" placeholder="192.168.1.1" class="font-mono" />
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-medium text-slate-300">Prefijo de Subred (24 = 255.255.255.0)</label>
+        <p-inputNumber [(ngModel)]="net.prefix_length" [min]="8" [max]="30" />
+      </div>
+      <div class="flex items-end">
+        <p-button
+          label="Aplicar IP Fija en Cámara"
+          icon="pi pi-save"
+          [loading]="savingNet()"
+          (onClick)="applyStaticIp()"
+          styleClass="w-full"
+        />
+      </div>
+    </div>
+  }
+</div>

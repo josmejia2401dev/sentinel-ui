@@ -1,0 +1,24 @@
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+  <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+    <div>
+      <h1 class="text-xl font-bold text-white">Historial de Grabaciones y Evidencia</h1>
+      <p class="text-xs text-slate-400">
+        Miniaturas HD, metadatos del archivo MP4 y eliminación directa de videos
+      </p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <p-select [options]="cameraFilterOptions()" [(ngModel)]="selectedCameraFilter" optionLabel="name" optionValue="id"
+        placeholder="Todas las cámaras" [showClear]="true" (onChange)="loadEvents()" />
+      <p-button icon="pi pi-refresh" label="Actualizar" severity="secondary" (onClick)="loadEvents()" />
+      <p-button icon="pi pi-trash" label="Vaciar Todo" severity="danger" [outlined]="true"
+        [disabled]="events().length === 0" (onClick)="confirmDeleteAll()" />
+    </div>
+  </div>
+
+  <app-events-table [events]="events()" (previewRequested)="openPreview($event)"
+    (deleteRequested)="confirmDelete($event)" />
+</div>
+
+<app-media-preview-dialog [(visible)]="playerVisible" [event]="activeEvent()" dialogWidth="52rem"
+  (deleteRequested)="confirmDelete($event, true)" />

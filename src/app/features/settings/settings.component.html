@@ -1,0 +1,84 @@
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-4 flex flex-col gap-6">
+    <app-camera-list-sidebar
+      [cameras]="cameras()"
+      [selectedCameraId]="selectedCamera()?.id || null"
+      [isNew]="isNew()"
+      (cameraSelected)="selectCamera($event)"
+      (newCameraRequested)="startNewCamera()"
+    />
+  </div>
+
+  <div class="lg:col-span-8">
+    @if (formModel(); as cam) {
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-800">
+          <div>
+            <h2 class="text-lg font-bold text-white">
+              {{ isNew() ? 'Registrar Nueva Cámara' : 'Parámetros: ' + cam.name }}
+            </h2>
+            <p class="text-xs text-slate-400">
+              Los cambios se guardan en SQLite y se aplican en caliente sin cortar el video
+            </p>
+          </div>
+
+          <div class="flex gap-2">
+            @if (!isNew()) {
+              <p-button
+                icon="pi pi-trash"
+                severity="danger"
+                [outlined]="true"
+                (onClick)="deleteCamera(cam)"
+              />
+            }
+            <p-button
+              label="Guardar Cambios"
+              icon="pi pi-check"
+              [loading]="saving()"
+              (onClick)="saveCamera()"
+            />
+          </div>
+        </div>
+
+        <p-tabs value="0">
+          <p-tablist>
+            <p-tab value="0">Conexión y Stream</p-tab>
+            <p-tab value="1">PTZ y Auto-Tracking</p-tab>
+            <p-tab value="2">IA, Movimiento y Grabación</p-tab>
+            @if (!isNew()) {
+              <p-tab value="3">Red e IP Fija</p-tab>
+            }
+          </p-tablist>
+
+          <p-tabpanels>
+            <p-tabpanel value="0">
+              <app-camera-connection-tab [camera]="cam" [isNew]="isNew()" />
+            </p-tabpanel>
+
+            <p-tabpanel value="1">
+              <app-camera-ptz-tab
+                [camera]="cam"
+                [isNew]="isNew()"
+                [savingHome]="savingHome()"
+                (saveHomeRequested)="saveCurrentPositionAsHome($event)"
+              />
+            </p-tabpanel>
+
+            <p-tabpanel value="2">
+              <app-camera-detection-tab [camera]="cam" />
+            </p-tabpanel>
+
+            @if (!isNew()) {
+              <p-tabpanel value="3">
+                <app-camera-network-tab
+                  [cameraId]="cam.id"
+                  (cameraUpdated)="onNetworkCameraUpdated($event)"
+                />
+              </p-tabpanel>
+            }
+          </p-tabpanels>
+        </p-tabs>
+      </div>
+    }
+  </div>
+</div>

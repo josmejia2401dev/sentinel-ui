@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --sentinel-bg: #020617;
+  --sentinel-surface: rgba(15, 23, 42, 0.84);
+  --sentinel-surface-elevated: rgba(30, 41, 59, 0.72);
+  --sentinel-border: rgba(148, 163, 184, 0.14);
+  --sentinel-glow: rgba(59, 130, 246, 0.12);
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background-color: var(--sentinel-bg);
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(37, 99, 235, 0.10), transparent 42%),
+    radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.06), transparent 38%),
+    linear-gradient(180deg, #020617 0%, #030b1c 100%);
+  background-attachment: fixed;
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, a, [role="button"] {
+  touch-action: manipulation;
+}
+
+.sentinel-surface {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.92) 0%, rgba(9, 14, 28, 0.94) 100%);
+  border: 1px solid var(--sentinel-border);
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.04) inset,
+    0 12px 32px -12px rgba(2, 6, 23, 0.75);
+}
+
+.sentinel-glass {
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.sentinel-fullscreen-stage {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  width: 100dvw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+  border: none !important;
+  background-color: #000 !important;
+  aspect-ratio: auto !important;
+  touch-action: manipulation;
+}
+
+.safe-area-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+body.sentinel-fs-lock {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}

@@ -1,0 +1,52 @@
+<div class="min-h-[85vh] flex items-center justify-center">
+  <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
+    <div class="text-center mb-6">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-500/10 text-blue-400 mb-3">
+        <i class="pi pi-shield text-3xl"></i>
+      </div>
+      <h1 class="text-2xl font-bold text-white">Sentinel NVR</h1>
+      <p class="text-sm text-slate-400 mt-1">Acceso local al sistema de videovigilancia</p>
+    </div>
+
+    @if (errorMsg()) {
+      <div class="mb-4">
+        <p-message severity="error" [text]="errorMsg()" styleClass="w-full" />
+      </div>
+    }
+
+    <form (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-medium text-slate-300">Usuario</label>
+        <input
+          pInputText
+          [(ngModel)]="username"
+          name="username"
+          placeholder="admin"
+          required
+          class="w-full"
+        />
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-medium text-slate-300">Contraseña</label>
+        <p-password
+          [(ngModel)]="password"
+          name="password"
+          [feedback]="false"
+          [toggleMask]="true"
+          styleClass="w-full"
+          inputStyleClass="w-full"
+          required
+        />
+      </div>
+
+      <p-button
+        type="submit"
+        label="Iniciar Sesión"
+        icon="pi pi-lock-open"
+        [loading]="loading()"
+        styleClass="w-full mt-2"
+      />
+    </form>
+  </div>
+</div>

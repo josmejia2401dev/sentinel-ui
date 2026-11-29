@@ -1,0 +1,43 @@
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+  <div class="lg:col-span-2 flex flex-col gap-4">
+    <div class="sentinel-surface rounded-2xl p-3 sm:p-4">
+      <app-live-player
+        [cameras]="cameras()"
+        [selectedCamId]="selectedCamId()"
+        [activeCamera]="activeCamera()"
+        [activeConfig]="activeConfig()"
+        [streamUrl]="streamUrl()"
+        [selectedQuality]="qualityService.selectedQuality()"
+        [activeQualityLabel]="qualityService.activeLabel()"
+        (cameraChanged)="onCameraChange($event)"
+        (autoTrackingToggled)="toggleAutoTracking($event)"
+        (qualityChanged)="onQualityChange($event)"
+        (retryRequested)="onStreamRetry()"
+      />
+
+      @if (activeCamera()?.ptz_enabled) {
+        <app-ptz-control-pad
+          [activeConfig]="activeConfig()"
+          [savingHome]="savingHome()"
+          (moveRequested)="move($event)"
+          (homeRequested)="gotoHome()"
+          (presetRequested)="preset($event)"
+          (saveHomeRequested)="saveCurrentAsNaturalPosition()"
+        />
+      }
+    </div>
+  </div>
+
+  <app-recent-events-feed
+    [events]="recentEvents()"
+    (previewRequested)="openPreview($event)"
+    (deleteRequested)="confirmDelete($event)"
+  />
+</div>
+
+<app-media-preview-dialog
+  [(visible)]="playerVisible"
+  [event]="activeEvent()"
+  dialogWidth="50rem"
+  (deleteRequested)="confirmDelete($event, true)"
+/>

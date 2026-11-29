@@ -1,0 +1,94 @@
+<div class="flex flex-col gap-4 pt-4">
+  <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
+    <div>
+      <div class="text-sm font-medium text-white">Habilitar Motores PTZ (ONVIF)</div>
+      <div class="text-xs text-slate-400">Permite girar la cámara desde la web o por IA</div>
+    </div>
+    <p-toggleswitch [(ngModel)]="camera().ptz.enabled" />
+  </div>
+
+  <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
+    <div>
+      <div class="text-sm font-medium text-blue-400">
+        Seguimiento Automático (Auto-Tracking IA)
+      </div>
+      <div class="text-xs text-slate-400">
+        Rastrea personas o movimiento suavemente con control amortiguado
+      </div>
+    </div>
+    <p-toggleswitch [(ngModel)]="camera().ptz.auto_tracking" [disabled]="!camera().ptz.enabled" />
+  </div>
+
+  <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
+    <div>
+      <div class="text-sm font-medium text-emerald-400">
+        Retorno Automático a Posición Natural (Home)
+      </div>
+      <div class="text-xs text-slate-400">
+        Al dejar de ver a la persona, la cámara vuelve sola al encuadre fijado
+      </div>
+    </div>
+    <p-toggleswitch [(ngModel)]="camera().ptz.return_to_home" [disabled]="!camera().ptz.enabled" />
+  </div>
+
+  @if (!isNew() && camera().ptz.enabled) {
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-emerald-950/30 p-3 rounded-lg border border-emerald-800/60">
+      <div>
+        <div class="text-xs font-semibold text-emerald-300">Definir Posición Natural Actual</div>
+        <div class="text-[11px] text-slate-300">
+          Graba en la cámara la orientación que tiene en este instante como Preset {{ camera().ptz.home_preset }}
+        </div>
+      </div>
+      <p-button
+        icon="pi pi-map-marker"
+        label="Fijar Posición Actual"
+        size="small"
+        severity="success"
+        [loading]="savingHome()"
+        (onClick)="saveHomeRequested.emit(camera())"
+      />
+    </div>
+  }
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-medium text-slate-300">IP Host ONVIF</label>
+      <input pInputText [(ngModel)]="camera().ptz.host" placeholder="192.168.1.83" />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-medium text-slate-300">Puerto ONVIF (V380 = 8899)</label>
+      <p-inputNumber [(ngModel)]="camera().ptz.port" [useGrouping]="false" />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-medium text-slate-300">Usuario ONVIF</label>
+      <input pInputText [(ngModel)]="camera().ptz.user" />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-medium text-slate-300">Contraseña ONVIF</label>
+      <input pInputText type="password" [(ngModel)]="camera().ptz.password" />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-medium text-slate-300">Token Preset Posición Natural (Home)</label>
+      <input pInputText [(ngModel)]="camera().ptz.home_preset" placeholder="1" />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-medium text-slate-300">Esperar antes de volver a Home (seg)</label>
+      <p-inputNumber [(ngModel)]="camera().ptz.home_return_sec" [min]="5" [max]="300" />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-medium text-slate-300">Tiempo de asentamiento entre pasos (seg)</label>
+      <p-inputNumber [(ngModel)]="camera().ptz.settling_sec" [min]="0.5" [max]="5.0" [minFractionDigits]="1" [maxFractionDigits]="1" />
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
+      <span class="text-xs text-slate-300">Invertir Eje Horizontal (Pan)</span>
+      <p-toggleswitch [(ngModel)]="camera().ptz.invert_pan" />
+    </div>
+    <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
+      <span class="text-xs text-slate-300">Invertir Eje Vertical (Tilt)</span>
+      <p-toggleswitch [(ngModel)]="camera().ptz.invert_tilt" />
+    </div>
+  </div>
+</div>

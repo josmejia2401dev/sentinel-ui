@@ -1,0 +1,55 @@
+<div class="flex flex-col gap-4 pt-4">
+  <div class="bg-slate-950 p-3 rounded-lg border border-slate-800">
+    <div class="flex justify-between text-sm mb-2">
+      <span class="font-medium text-white">Umbral de Confianza IA (YOLO)</span>
+      <span class="text-blue-400 font-bold">
+        {{ (camera().detection.min_confidence * 100) | number : '1.0-0' }}%
+      </span>
+    </div>
+    <p-slider
+      [(ngModel)]="camera().detection.min_confidence"
+      [min]="0.2"
+      [max]="0.95"
+      [step]="0.05"
+    />
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-medium text-slate-300">Cola post-detección (seg)</label>
+      <p-inputNumber [(ngModel)]="camera().detection.post_detection_sec" [min]="3" [max]="120" />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-medium text-slate-300">Cooldown alertas (seg)</label>
+      <p-inputNumber [(ngModel)]="camera().detection.cooldown_seconds" [min]="1" [max]="300" />
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-medium text-slate-300">Duración máx. clip (seg)</label>
+      <p-inputNumber [(ngModel)]="camera().detection.max_clip_duration_sec" [min]="15" [max]="1800" />
+    </div>
+  </div>
+
+  <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
+    <div>
+      <div class="text-sm font-medium text-white">Grabar Clip MP4 Automáticamente</div>
+      <div class="text-xs text-slate-400">Guarda video HD + audio AAC sin recodificar</div>
+    </div>
+    <p-toggleswitch [(ngModel)]="camera().detection.record_clip" />
+  </div>
+
+  <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
+    <div>
+      <div class="text-sm font-medium text-white">Silenciar Alertas de Residentes (Casa)</div>
+      <div class="text-xs text-slate-400">No envía notificaciones externas cuando detecta personas del hogar</div>
+    </div>
+    <p-toggleswitch [(ngModel)]="camera().detection.notify_only_unknown" />
+  </div>
+
+  <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
+    <div>
+      <div class="text-sm font-medium text-white">Detección y Rastreo de Movimiento (MOG2)</div>
+      <div class="text-xs text-slate-400">Dispara grabación y seguimiento PTZ por movimiento general</div>
+    </div>
+    <p-toggleswitch [(ngModel)]="camera().detection.detect_motion" />
+  </div>
+</div>

@@ -1,0 +1,34 @@
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-base font-bold text-white">Cámaras Configuradas</h2>
+    <p-button
+      icon="pi pi-plus"
+      label="Nueva"
+      size="small"
+      (onClick)="newCameraRequested.emit()"
+    />
+  </div>
+
+  <div class="flex flex-col gap-2">
+    @for (cam of cameras(); track cam.id) {
+      <div
+        (click)="cameraSelected.emit(cam)"
+        class="p-3 rounded-lg border cursor-pointer transition flex items-center justify-between"
+        [ngClass]="
+          selectedCameraId() === cam.id && !isNew()
+            ? 'bg-blue-500/10 border-blue-500'
+            : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
+        "
+      >
+        <div>
+          <div class="font-medium text-sm text-white">{{ cam.name }}</div>
+          <div class="text-xs text-slate-400 font-mono">{{ cam.id }}</div>
+        </div>
+        <p-tag
+          [value]="cam.enabled ? 'Activa' : 'Inactiva'"
+          [severity]="cam.enabled ? 'success' : 'secondary'"
+        />
+      </div>
+    }
+  </div>
+</div>

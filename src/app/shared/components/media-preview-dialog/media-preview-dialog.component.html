@@ -1,0 +1,87 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: dialogWidth(), maxWidth: '96vw' }"
+  [header]="event()?.camera_name || 'Evidencia'"
+  (onHide)="onHide()"
+>
+  @if (event(); as ev) {
+    <div class="flex flex-col gap-3">
+      <div
+        #videoStage
+        data-testid="video-preview-stage"
+        [attr.data-fullscreen]="isFullscreen()"
+        [class.sentinel-fullscreen-stage]="isFullscreen()"
+        class="relative rounded-xl overflow-hidden bg-black flex items-center justify-center"
+      >
+        @if (ev.clip_path && !videoError()) {
+          <video
+            data-testid="preview-video-el"
+            [src]="ev.clip_path | mediaUrl"
+            controls
+            autoplay
+            [muted]="true"
+            playsinline
+            preload="metadata"
+            (error)="onVideoError()"
+            class="w-full h-full max-h-[75dvh] object-contain bg-black"
+          ></video>
+        } @else {
+          <div class="w-full flex flex-col gap-2">
+            @if (videoError()) {
+              <div class="bg-red-950/70 border border-red-800 text-red-200 text-xs p-3 rounded-lg m-2">
+                No se pudo reproducir el video en el navegador (clip incompleto o códec no soportado).
+              </div>
+            }
+            @if (ev.snapshot_path) {
+              <img
+                [src]="ev.snapshot_path | mediaUrl"
+                class="w-full h-full max-h-[75dvh] object-contain rounded-lg"
+                alt="Captura"
+              />
+            }
+          </div>
+        }
+
+        <button
+          type="button"
+          data-testid="video-fullscreen-btn"
+          [attr.aria-label]="isFullscreen() ? 'Salir de pantalla completa' : 'Maximizar video'"
+          (click)="toggleFullscreen()"
+          class="sentinel-glass absolute top-2.5 right-2.5 w-10 h-10 rounded-xl flex items-center justify-center text-white hover:bg-slate-800/90 active:scale-95 transition z-10"
+        >
+          <i [class]="isFullscreen() ? 'pi pi-window-minimize text-sm' : 'pi pi-window-maximize text-sm'"></i>
+        </button>
+      </div>
+
+      <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        @if (ev.video_meta; as meta) {
+          <div class="text-xs text-slate-300 flex flex-wrap items-center gap-4">
+            <span><strong>Archivo:</strong> {{ meta.filename }}</span>
+            <span><strong>Formato:</strong> {{ meta.extension }}</span>
+            <span><strong>Tamaño:</strong> {{ meta.size_mb }} MB ({{ meta.size_bytes }} bytes)</span>
+            @if (ev.clip_path) {
+              <a
+                [href]="ev.clip_path | mediaUrl"
+                [download]="meta.filename"
+                class="text-blue-400 hover:underline font-medium"
+              >
+                <i class="pi pi-download mr-1"></i>Descargar MP4
+              </a>
+            }
+          </div>
+        } @else {
+          <span class="text-xs text-slate-400">Solo captura disponible</span>
+        }
+
+        <p-button
+          icon="pi pi-trash"
+          label="Eliminar Grabación"
+          severity="danger"
+          size="small"
+          (onClick)="onDeleteClick(ev)"
+        />
+      </div>
+    </div>
+  }
+</p-dialog>

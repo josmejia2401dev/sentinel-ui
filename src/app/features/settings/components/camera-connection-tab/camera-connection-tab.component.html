@@ -1,0 +1,34 @@
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
+  <div class="flex flex-col gap-1.5">
+    <label class="text-xs font-medium text-slate-300">ID Único (sin espacios)</label>
+    <input
+      pInputText
+      [(ngModel)]="camera().id"
+      [disabled]="!isNew()"
+      placeholder="cam_patio_02"
+    />
+  </div>
+
+  <div class="flex flex-col gap-1.5">
+    <label class="text-xs font-medium text-slate-300">Nombre Descriptivo</label>
+    <input pInputText [(ngModel)]="camera().name" placeholder="Cámara Entrada" />
+  </div>
+
+  <div class="md:col-span-2 flex flex-col gap-1.5">
+    <label class="text-xs font-medium text-slate-300">URL Flujo RTSP</label>
+    <input
+      pInputText
+      [(ngModel)]="camera().rtsp_url"
+      placeholder="rtsp://admin:12345@192.168.1.83:554/live/ch00_1"
+      class="font-mono text-sm"
+    />
+  </div>
+
+  <div class="md:col-span-2 flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
+    <div>
+      <div class="text-sm font-medium text-white">Cámara Habilitada</div>
+      <div class="text-xs text-slate-400">Activa la lectura de video y el análisis IA</div>
+    </div>
+    <p-toggleswitch [(ngModel)]="camera().enabled" />
+  </div>
+</div>

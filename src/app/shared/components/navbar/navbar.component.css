@@ -1,0 +1,32 @@
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #cbd5e1;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-link:hover {
+  background-color: rgba(30, 41, 59, 0.75);
+  color: #ffffff;
+}
+
+.mobile-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: #94a3b8;
+  transition: color 0.15s ease, transform 0.1s ease;
+}
+
+.mobile-nav-item:active {
+  transform: scale(0.95);
+}

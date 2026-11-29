@@ -1,0 +1,109 @@
+<p-dialog
+  [(visible)]="visible"
+  header="Registrar Persona y Cargar Rostros en Alta Calidad"
+  [modal]="true"
+  [style]="{ width: '34rem', maxWidth: '95vw' }"
+>
+  <div class="flex flex-col gap-4 pt-2">
+    <div class="bg-blue-950/40 border border-blue-800/60 rounded-lg p-3 text-xs text-blue-200">
+      <strong>Consejo de precisión:</strong> Sube de <strong>2 a 5 fotos</strong> por persona (de frente, ligero perfil, con buena luz y sin gafas oscuras). El sistema recortará el rostro automáticamente y extraerá los vectores biométricos.
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-medium text-slate-300">Nombre de la Persona *</label>
+      <input
+        pInputText
+        [(ngModel)]="enrollForm.name"
+        placeholder="Ej. Jose Mejía, Ana, Mamá..."
+      />
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-medium text-slate-300">Clasificación</label>
+        <p-select
+          [options]="categoryOptions()"
+          [(ngModel)]="enrollForm.category"
+          optionLabel="label"
+          optionValue="value"
+          (ngModelChange)="onCategoryChange($event)"
+        />
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-medium text-slate-300">Relación / Etiqueta</label>
+        <p-select
+          [options]="relationOptions()"
+          [(ngModel)]="enrollForm.relation_tag"
+          [editable]="true"
+          placeholder="Ej. Residente, Familiar"
+        />
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
+      <div>
+        <div class="text-sm font-medium text-white">¿Vive en la casa?</div>
+        <div class="text-xs text-slate-400">Silencia alertas si está configurado así en la cámara</div>
+      </div>
+      <p-toggleswitch [(ngModel)]="enrollForm.lives_in_house" />
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-medium text-slate-300">
+        Seleccionar Fotos del Rostro (JPG/PNG — puedes elegir varias a la vez) *
+      </label>
+      <input
+        type="file"
+        accept="image/*"
+        multiple
+        (change)="onFilesSelected($event)"
+        class="file-drop-input"
+      />
+      @if (enrollPreviews().length > 0) {
+        <div class="flex gap-2 overflow-x-auto pt-2">
+          @for (src of enrollPreviews(); track $index) {
+            <img
+              [src]="src"
+              class="w-16 h-16 object-cover rounded border border-slate-700 shrink-0"
+              alt="Vista previa"
+            />
+          }
+        </div>
+        <span class="text-[11px] text-emerald-400">
+          {{ enrollFiles.length }} imagen(es) lista(s) para procesar
+        </span>
+      }
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-medium text-slate-300">Notas (Opcional)</label>
+      <input pInputText [(ngModel)]="enrollForm.notes" placeholder="Observaciones adicionales" />
+    </div>
+
+    <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-800">
+      <p-button
+        label="Cancelar"
+        severity="secondary"
+        [outlined]="true"
+        [disabled]="enrolling()"
+        (onClick)="visible.set(false)"
+      />
+      <p-button
+        label="Guardar y Cargar Otra Persona"
+        icon="pi pi-plus-circle"
+        severity="secondary"
+        [loading]="enrolling()"
+        [disabled]="!enrollForm.name.trim() || enrollFiles.length === 0"
+        (onClick)="submit(true)"
+      />
+      <p-button
+        label="Guardar Perfil"
+        icon="pi pi-check"
+        [loading]="enrolling()"
+        [disabled]="!enrollForm.name.trim() || enrollFiles.length === 0"
+        (onClick)="submit(false)"
+      />
+    </div>
+  </div>
+</p-dialog>

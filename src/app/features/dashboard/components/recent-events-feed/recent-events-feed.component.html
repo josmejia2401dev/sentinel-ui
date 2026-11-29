@@ -1,0 +1,62 @@
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col">
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="text-base font-semibold text-white">Detecciones Recientes</h2>
+    <a routerLink="/events" class="text-xs text-blue-400 hover:underline">Ver todas →</a>
+  </div>
+
+  <div class="flex flex-col gap-3 overflow-y-auto max-h-[560px] pr-1">
+    @for (ev of events(); track ev.event_id) {
+      <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-2.5 flex gap-3 items-center">
+        <img
+          [src]="ev.snapshot_path | mediaUrl"
+          class="w-24 h-14 object-cover rounded bg-slate-900 shrink-0 cursor-pointer"
+          (click)="previewRequested.emit(ev)"
+          alt="Captura"
+        />
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-1">
+            <app-event-badge [eventType]="ev.event_type" [compact]="true" />
+            <span class="text-[11px] text-slate-400">
+              {{ ev.timestamp * 1000 | date : 'HH:mm:ss' }}
+            </span>
+          </div>
+          <p class="text-xs font-medium text-slate-200 truncate mt-1">{{ ev.camera_name }}</p>
+          <div class="flex items-center justify-between mt-1">
+            <span class="text-[11px] text-slate-400">
+              @if (ev.is_live && ev.clip_status === 'recording') {
+                <span class="text-amber-400 font-medium">EN VIVO · Grabando MP4...</span>
+              } @else if (ev.is_live) {
+                <span class="text-emerald-400 font-medium">EN VIVO · Activo</span>
+              } @else if (ev.video_meta) {
+                MP4 · {{ ev.video_meta.size_mb }} MB
+              } @else if (ev.clip_status === 'failed') {
+                Sin clip
+              } @else {
+                Solo captura
+              }
+            </span>
+            <div class="flex gap-1">
+              @if (ev.clip_path) {
+                <p-button
+                  icon="pi pi-play"
+                  size="small"
+                  [text]="true"
+                  (onClick)="previewRequested.emit(ev)"
+                />
+              }
+              <p-button
+                icon="pi pi-trash"
+                severity="danger"
+                size="small"
+                [text]="true"
+                (onClick)="deleteRequested.emit(ev)"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    } @empty {
+      <p class="text-sm text-slate-500 text-center py-8">Sin detecciones recientes</p>
+    }
+  </div>
+</div>

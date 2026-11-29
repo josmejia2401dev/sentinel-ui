@@ -1,0 +1,127 @@
+<div class="flex flex-wrap items-center justify-between gap-2.5 mb-3">
+  <div class="flex flex-wrap items-center gap-2.5">
+    <p-select
+      [options]="cameras()"
+      [ngModel]="selectedCamId()"
+      (ngModelChange)="onSelectCamera($event)"
+      optionLabel="name"
+      optionValue="id"
+      placeholder="Seleccionar cámara"
+      styleClass="min-w-[11rem]"
+    />
+    @if (activeCamera(); as cam) {
+      <p-tag
+        [value]="cam.connected ? 'EN LÍNEA' : 'RECONECTANDO'"
+        [severity]="cam.connected ? 'success' : 'warn'"
+      />
+    }
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <!-- Selector de calidad de streaming -->
+    <div class="flex items-center gap-1.5 bg-slate-900/90 px-2.5 py-1 rounded-xl border border-slate-700/80">
+      <i class="pi pi-sliders-h text-blue-400 text-xs"></i>
+      <select
+        data-testid="stream-quality-select"
+        aria-label="Calidad de streaming"
+        [ngModel]="selectedQuality()"
+        (ngModelChange)="onSelectQuality($event)"
+        class="bg-transparent text-xs font-medium text-slate-200 focus:outline-none cursor-pointer pr-1"
+      >
+        @for (opt of qualityOptions; track opt.value) {
+          <option [value]="opt.value" class="bg-slate-900 text-slate-100">
+            {{ opt.label }}
+          </option>
+        }
+      </select>
+    </div>
+
+    @if (activeConfig(); as cfg) {
+      <div class="flex items-center gap-2 bg-slate-900/90 px-2.5 py-1.5 rounded-xl border border-slate-700/80">
+        <span class="text-xs font-medium text-slate-300">Auto-Tracking:</span>
+        <p-toggleswitch
+          [ngModel]="cfg.ptz.auto_tracking"
+          (ngModelChange)="onToggleAutoTracking($event)"
+        />
+      </div>
+    }
+  </div>
+</div>
+
+<div
+  #liveStage
+  data-testid="live-player-stage"
+  [attr.data-fullscreen]="isFullscreen()"
+  [class.sentinel-fullscreen-stage]="isFullscreen()"
+  class="relative bg-black rounded-xl overflow-hidden aspect-video border border-slate-800/90 flex items-center justify-center group"
+>
+  @if (streamUrl()) {
+    <img
+      data-testid="live-stream-img"
+      [src]="streamUrl()"
+      alt="Video en vivo"
+      (load)="onStreamLoad()"
+      (error)="onStreamError()"
+      class="w-full h-full object-contain select-none"
+    />
+
+    <!-- HUD flotante superior -->
+    <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
+      <span
+        data-testid="active-quality-pill"
+        class="sentinel-glass px-2.5 py-1 rounded-full text-[11px] font-semibold text-slate-100 flex items-center gap-1.5"
+      >
+        <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+        EN VIVO · {{ activeQualityLabel() }}
+      </span>
+
+      <div class="flex items-center gap-1.5 pointer-events-auto">
+        @if (isFullscreen()) {
+          <select
+            aria-label="Calidad en pantalla completa"
+            [ngModel]="selectedQuality()"
+            (ngModelChange)="onSelectQuality($event)"
+            class="sentinel-glass text-xs font-medium text-white rounded-lg px-2 py-1.5 focus:outline-none cursor-pointer"
+          >
+            @for (opt of qualityOptions; track opt.value) {
+              <option [value]="opt.value" class="bg-slate-950 text-slate-100">
+                {{ opt.label }}
+              </option>
+            }
+          </select>
+        }
+
+        <button
+          type="button"
+          data-testid="live-fullscreen-btn"
+          [attr.aria-label]="isFullscreen() ? 'Salir de pantalla completa' : 'Maximizar pantalla'"
+          (click)="toggleFullscreen()"
+          class="sentinel-glass w-10 h-10 rounded-xl flex items-center justify-center text-white hover:bg-slate-800/90 active:scale-95 transition"
+        >
+          <i [class]="isFullscreen() ? 'pi pi-window-minimize text-sm' : 'pi pi-window-maximize text-sm'"></i>
+        </button>
+      </div>
+    </div>
+
+    @if (streamError()) {
+      <div
+        data-testid="stream-error-banner"
+        class="absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center gap-3 p-4 text-center"
+      >
+        <i class="pi pi-wifi text-amber-400 text-2xl"></i>
+        <div class="text-sm font-semibold text-white">Conexión de video interrumpida</div>
+        <div class="text-xs text-slate-400 max-w-xs">
+          Reintentando automáticamente con ajuste adaptativo de calidad...
+        </div>
+        <p-button
+          label="Reconectar ahora"
+          icon="pi pi-refresh"
+          size="small"
+          (onClick)="retryNow()"
+        />
+      </div>
+    }
+  } @else {
+    <p class="text-slate-500 text-sm">No hay cámaras habilitadas</p>
+  }
+</div>

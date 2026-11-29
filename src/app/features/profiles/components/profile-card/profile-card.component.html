@@ -1,0 +1,60 @@
+<div
+  class="bg-slate-950 border rounded-lg p-3 flex flex-col justify-between transition h-full"
+  [ngClass]="selected() ? 'border-blue-500 ring-1 ring-blue-500' : 'border-slate-800'"
+>
+  <div>
+    <div class="relative mb-2">
+      <img
+        [src]="profile().thumbnails.length ? (profile().thumbnails[0] | mediaUrl) : 'https://placehold.co/160x160/1e293b/475569?text=Sin+Foto'"
+        class="w-full h-36 object-cover rounded border border-slate-800"
+        alt="Rostro"
+      />
+      <div class="absolute top-2 left-2 bg-slate-900/80 p-1 rounded">
+        <p-checkbox
+          [ngModel]="selected()"
+          [binary]="true"
+          (ngModelChange)="selectionChanged.emit($event)"
+        />
+      </div>
+      <span class="absolute bottom-2 right-2 bg-slate-900/85 text-[10px] text-slate-200 px-1.5 py-0.5 rounded">
+        {{ profile().embedding_count }} ángulos
+      </span>
+    </div>
+
+    <div class="text-sm font-bold text-white truncate" [title]="profile().name">
+      {{ profile().name }}
+    </div>
+
+    <div class="flex flex-wrap gap-1 mt-1.5">
+      @if (profile().lives_in_house) {
+        <p-tag value="Vive en Casa" severity="success" styleClass="text-[10px]" />
+      }
+      @if (profile().relation_tag) {
+        <p-tag [value]="profile().relation_tag" severity="secondary" styleClass="text-[10px]" />
+      }
+    </div>
+
+    <div class="text-xs text-slate-400 mt-2">Avistamientos: {{ profile().seen_count }}</div>
+    <div class="text-[10px] text-slate-500 mb-3">
+      Última vez: {{ profile().last_seen * 1000 | date : 'dd/MM/yy HH:mm' }}
+    </div>
+  </div>
+
+  <div class="flex gap-1.5 mt-auto">
+    <p-button
+      label="Editar"
+      icon="pi pi-user-edit"
+      size="small"
+      styleClass="flex-1"
+      [outlined]="true"
+      (onClick)="editRequested.emit(profile())"
+    />
+    <p-button
+      icon="pi pi-trash"
+      severity="danger"
+      size="small"
+      [outlined]="true"
+      (onClick)="deleteRequested.emit(profile())"
+    />
+  </div>
+</div>

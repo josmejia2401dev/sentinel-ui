@@ -1,0 +1,155 @@
+<p-dialog
+  [(visible)]="visible"
+  [header]="'Ficha Biométrica: ' + (draft()?.name || '')"
+  [modal]="true"
+  [style]="{ width: '36rem', maxWidth: '95vw' }"
+>
+  @if (draft(); as p) {
+    <div class="flex flex-col gap-4 pt-2">
+      <!-- POOL 1: FOTOS MANUALES (PROTEGIDAS) -->
+      <div class="bg-slate-950/70 border border-blue-900/50 rounded-lg p-3">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5">
+            <i class="pi pi-shield text-blue-400 text-xs"></i>
+            <span class="text-xs font-semibold text-blue-300">
+              Fotos Manuales Protegidas ({{ manualEmbeddings().length }} / 10)
+            </span>
+          </div>
+          <label
+            class="text-xs text-blue-400 hover:text-blue-300 cursor-pointer font-medium flex items-center gap-1"
+          >
+            <i class="pi pi-upload"></i>
+            <span>{{ uploadingMore() ? 'Subiendo...' : 'Agregar fotos' }}</span>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              [disabled]="uploadingMore()"
+              (change)="onAddMorePhotos($event)"
+              class="hidden"
+            />
+          </label>
+        </div>
+
+        @if (manualEmbeddings().length > 0) {
+          <div class="flex gap-2.5 overflow-x-auto pb-1 pt-1">
+            @for (emb of manualEmbeddings(); track emb.id) {
+              <div class="relative shrink-0 group">
+                <img
+                  [src]="emb.thumbnail_path | mediaUrl"
+                  class="w-16 h-16 object-cover rounded border-2 border-blue-500/70"
+                  alt="Foto manual"
+                />
+                <button
+                  type="button"
+                  title="Eliminar foto manual"
+                  (click)="removeEmbedding(p.id, emb.id)"
+                  class="remove-sample-btn"
+                >
+                  ×
+                </button>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="text-[11px] text-slate-500 py-2">
+            Sin fotos manuales cargadas. Sube fotos de alta calidad para fijar la referencia principal.
+          </p>
+        }
+      </div>
+
+      <!-- POOL 2: CAPTURAS AUTOMÁTICAS DE CÁMARA -->
+      <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-3">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5">
+            <i class="pi pi-camera text-emerald-400 text-xs"></i>
+            <span class="text-xs font-semibold text-slate-300">
+              Capturas Automáticas en Vivo ({{ autoEmbeddings().length }} / 8)
+            </span>
+          </div>
+          <span class="text-[10px] text-slate-400">Se rotan sin borrar tus fotos manuales</span>
+        </div>
+
+        @if (autoEmbeddings().length > 0) {
+          <div class="flex gap-2.5 overflow-x-auto pb-1 pt-1">
+            @for (emb of autoEmbeddings(); track emb.id) {
+              <div class="relative shrink-0 group">
+                <img
+                  [src]="emb.thumbnail_path | mediaUrl"
+                  class="w-16 h-16 object-cover rounded border border-slate-700"
+                  alt="Captura automática"
+                />
+                <button
+                  type="button"
+                  title="Eliminar captura automática"
+                  (click)="removeEmbedding(p.id, emb.id)"
+                  class="remove-sample-btn"
+                >
+                  ×
+                </button>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="text-[11px] text-slate-500 py-1">
+            Aún no hay capturas automáticas registradas por la cámara.
+          </p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-medium text-slate-300">Nombre o Alias</label>
+        <input pInputText [(ngModel)]="p.name" placeholder="Ej. Carlos Pérez / Vecino" />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-medium text-slate-300">Clasificación de Seguridad</label>
+          <p-select
+            [options]="categoryOptions()"
+            [(ngModel)]="p.category"
+            optionLabel="label"
+            optionValue="value"
+            (ngModelChange)="onCategoryChange($event)"
+          />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-medium text-slate-300">Relación / Etiqueta</label>
+          <p-select
+            [options]="relationOptions()"
+            [(ngModel)]="p.relation_tag"
+            [editable]="true"
+            placeholder="Seleccionar o escribir"
+          />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
+        <div>
+          <div class="text-sm font-medium text-white">¿Vive en la casa?</div>
+          <div class="text-xs text-slate-400">Marca si es residente permanente del hogar</div>
+        </div>
+        <p-toggleswitch [(ngModel)]="p.lives_in_house" />
+      </div>
+
+      <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
+        <div>
+          <div class="text-sm font-medium text-white">Auto-Aprendizaje de Ángulos</div>
+          <div class="text-xs text-slate-400">Guarda capturas nuevas en el pool automático sin tocar las manuales</div>
+        </div>
+        <p-toggleswitch [(ngModel)]="p.auto_learn" />
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-medium text-slate-300">Notas / Observaciones</label>
+        <textarea pTextarea [(ngModel)]="p.notes" rows="2" class="w-full"></textarea>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <p-button label="Cancelar" severity="secondary" [outlined]="true" (onClick)="visible.set(false)" />
+        <p-button label="Guardar Ficha" icon="pi pi-check" (onClick)="save()" />
+      </div>
+    </div>
+  }
+</p-dialog>

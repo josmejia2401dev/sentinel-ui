@@ -1,0 +1,48 @@
+<p-dialog
+  [(visible)]="visible"
+  header="Unificar Rostros en una Sola Persona"
+  [modal]="true"
+  [style]="{ width: '30rem', maxWidth: '95vw' }"
+>
+  <div class="flex flex-col gap-4 pt-2">
+    <p class="text-xs text-slate-300">
+      Se combinarán los vectores y miniaturas de los <strong>{{ selectedIds().length }}</strong> perfiles seleccionados en uno solo.
+    </p>
+
+    <div class="flex flex-col gap-1.5">
+      <label class="text-xs font-medium text-slate-300">Nombre Unificado</label>
+      <input pInputText [(ngModel)]="mergeForm.name" placeholder="Nombre de la persona" />
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-medium text-slate-300">Clasificación Final</label>
+        <p-select
+          [options]="categoryOptions()"
+          [(ngModel)]="mergeForm.category"
+          optionLabel="label"
+          optionValue="value"
+        />
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-medium text-slate-300">Relación</label>
+        <p-select
+          [options]="relationOptions()"
+          [(ngModel)]="mergeForm.relation_tag"
+          [editable]="true"
+        />
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
+      <span class="text-sm text-white">¿Vive en la casa?</span>
+      <p-toggleswitch [(ngModel)]="mergeForm.lives_in_house" />
+    </div>
+
+    <div class="flex justify-end gap-2 pt-2">
+      <p-button label="Cancelar" severity="secondary" [outlined]="true" (onClick)="visible.set(false)" />
+      <p-button label="Unificar Perfiles" icon="pi pi-check" (onClick)="executeMerge()" />
+    </div>
+  </div>
+</p-dialog>
