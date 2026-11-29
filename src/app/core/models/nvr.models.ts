@@ -1,5 +1,7 @@
 export type StreamQuality = 'auto' | 'low' | 'sd' | 'hd' | 'fhd';
 
+export type OperationMode = 'live_only' | 'record_fixed' | 'record_tracking';
+
 export interface PTZConfig {
   enabled: boolean;
   host: string;
@@ -111,19 +113,4 @@ export interface Profile {
   manual_count?: number;
   auto_count?: number;
   embedding_count: number;
-}
-
-export interface DetectionEvent {
-  event_id: string;
-  camera_id: string;
-  camera_name: string;
-  event_type: EventClassification;
-  timestamp: number;
-  max_confidence: number;
-  person_count: number;
-  detected_names?: string[];
-  snapshot_path: string | null;
-  clip_path: string | null;
-  clip_status?: 'disabled' | 'recording' | 'ready' | 'failed';
-  video_meta: VideoMetadata | null;
 }
