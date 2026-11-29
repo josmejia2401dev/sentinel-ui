@@ -34,6 +34,13 @@ export class CameraService {
     return this.http.delete<{ ok: boolean }>(this.endpoints.apiUrl(`/cameras/${camId}/config`));
   }
 
+  reconnectCamera(camId: string) {
+    return this.http.post<{ ok: boolean; camera_id: string }>(
+      this.endpoints.apiUrl(`/cameras/${camId}/reconnect`),
+      {}
+    );
+  }
+
   getNetworkInfo(camId: string) {
     return this.http.get<CameraNetworkInfo>(this.endpoints.apiUrl(`/cameras/${camId}/network`));
   }
