@@ -1,8 +1,14 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { catchError, map, of, tap } from 'rxjs';
+import { Observable, catchError, map, of, tap } from 'rxjs';
 import { EndpointResolverService } from './endpoint-resolver.service';
+import { setStoredAuthToken } from '../config/api.config';
+
+export interface AuthSession {
+  authenticated: boolean;
+  username?: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -11,44 +17,52 @@ export class AuthService {
   private readonly endpoints = inject(EndpointResolverService);
 
   readonly isAuthenticated = signal<boolean>(false);
-  readonly username = signal<string>('');
+  readonly currentUser = signal<string>('admin');
 
-  checkSession() {
-    return this.http
-      .get<{ authenticated: boolean; username: string }>(this.endpoints.apiUrl('/auth/me'))
-      .pipe(
-        tap((res) => {
-          this.isAuthenticated.set(res.authenticated);
-          this.username.set(res.username);
-        }),
-        map(() => true),
-        catchError(() => {
-          this.isAuthenticated.set(false);
-          return of(false);
-        })
-      );
-  }
-
-  login(username: string, password: string) {
-    return this.http
-      .post<{ ok: boolean; username: string }>(this.endpoints.apiUrl('/auth/login'), {
-        username,
-        password,
+  checkSession(): Observable<boolean> {
+    return this.http.get<AuthSession>(this.endpoints.apiUrl('/auth/me')).pipe(
+      tap((res) => {
+        this.isAuthenticated.set(res.authenticated);
+        if (res.username) this.currentUser.set(res.username);
+      }),
+      map((res) => res.authenticated),
+      catchError(() => {
+        this.isAuthenticated.set(false);
+        setStoredAuthToken(null);
+        return of(false);
       })
+    );
+  }
+
+  login(username: string, password: string): Observable<boolean> {
+    return this.http
+      .post<{ ok: boolean; username: string; token?: string }>(
+        this.endpoints.apiUrl('/auth/login'),
+        { username, password }
+      )
       .pipe(
         tap((res) => {
+          if (res.token) {
+            setStoredAuthToken(res.token);
+          }
           this.isAuthenticated.set(true);
-          this.username.set(res.username);
-        })
+          this.currentUser.set(res.username);
+        }),
+        map((res) => res.ok)
       );
   }
 
-  logout() {
+  logout(): void {
     this.http.post(this.endpoints.apiUrl('/auth/logout'), {}).subscribe({
       complete: () => {
+        setStoredAuthToken(null);
         this.isAuthenticated.set(false);
-        this.username.set('');
-        this.router.navigate(['/login']);
+        void this.router.navigate(['/login']);
+      },
+      error: () => {
+        setStoredAuthToken(null);
+        this.isAuthenticated.set(false);
+        void this.router.navigate(['/login']);
       },
     });
   }

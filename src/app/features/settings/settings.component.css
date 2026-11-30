@@ -1,0 +1,33 @@
+:host ::ng-deep .p-tabs {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+:host ::ng-deep .p-tablist {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+:host ::ng-deep .p-tablist::-webkit-scrollbar {
+  display: none;
+}
+
+:host ::ng-deep .p-tab {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  :host ::ng-deep .p-tab {
+    padding: 0.6rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  :host ::ng-deep .p-tabpanels {
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+  }
+}

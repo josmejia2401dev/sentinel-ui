@@ -7,6 +7,7 @@ import { StreamQualityService } from '../../core/services/stream-quality.service
 import {
   CameraConfig,
   CameraLiveStatus,
+  CameraStreamMetrics,
   DetectionEvent,
   OperationMode,
   StreamQuality,
@@ -43,6 +44,7 @@ export class DashboardComponent implements OnInit {
   readonly cameras = signal<CameraLiveStatus[]>([]);
   readonly allConfigs = signal<CameraConfig[]>([]);
   readonly recentEvents = signal<DetectionEvent[]>([]);
+  readonly streamMetrics = signal<CameraStreamMetrics | null>(null);
   readonly selectedCamId = signal<string>('');
   readonly savingHome = signal<boolean>(false);
   readonly reconnectingCamera = signal<boolean>(false);
@@ -78,8 +80,18 @@ export class DashboardComponent implements OnInit {
   ngOnInit(): void {
     this.loadCameras();
     this.loadEvents();
-    const timer = setInterval(() => this.loadEvents(), 6000);
-    this.destroyRef.onDestroy(() => clearInterval(timer));
+
+    const eventsTimer = setInterval(() => this.loadEvents(), 6000);
+    const metricsTimer = setInterval(() => {
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+        this.loadMetrics();
+      }
+    }, 2000);
+
+    this.destroyRef.onDestroy(() => {
+      clearInterval(eventsTimer);
+      clearInterval(metricsTimer);
+    });
   }
 
   loadCameras(): void {
@@ -87,14 +99,26 @@ export class DashboardComponent implements OnInit {
       this.cameras.set(res.cameras);
       if (!this.selectedCamId() && res.cameras.length > 0) {
         this.selectedCamId.set(res.cameras[0].id);
+        this.loadMetrics();
       }
     });
     this.cameraService.getAllConfigs().subscribe((res) => this.allConfigs.set(res.cameras));
   }
 
+  loadMetrics(): void {
+    const camId = this.selectedCamId();
+    if (!camId) return;
+    this.cameraService.getCameraMetrics(camId).subscribe({
+      next: (metrics) => this.streamMetrics.set(metrics),
+      error: () => this.streamMetrics.set(null),
+    });
+  }
+
   onCameraChange(camId: string): void {
     this.selectedCamId.set(camId);
+    this.streamMetrics.set(null);
     this.loadEvents();
+    this.loadMetrics();
   }
 
   onQualityChange(quality: StreamQuality): void {
@@ -111,14 +135,13 @@ export class DashboardComponent implements OnInit {
     const camId = this.selectedCamId();
     if (!camId) return;
 
-    // Reconexión rápida del navegador (ej. al volver a Chrome tras bloqueo o cambio de app)
     if (!restartBackend) {
       this.streamNonce.update((n) => n + 1);
       this.loadCameras();
+      this.loadMetrics();
       return;
     }
 
-    // Reconexión completa: reinicia el hilo RTSP en el backend y refresca el stream
     this.reconnectingCamera.set(true);
     this.cameraService.reconnectCamera(camId).subscribe({
       next: () => {
@@ -126,6 +149,7 @@ export class DashboardComponent implements OnInit {
           this.reconnectingCamera.set(false);
           this.streamNonce.update((n) => n + 1);
           this.loadCameras();
+          this.loadMetrics();
           this.toast.add({
             severity: 'success',
             summary: 'Cámara reconectada',

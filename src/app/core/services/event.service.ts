@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { DetectionEvent, StorageStatus } from '../models/nvr.models';
 import { EndpointResolverService } from './endpoint-resolver.service';
 
@@ -8,23 +8,28 @@ export class EventService {
   private readonly http = inject(HttpClient);
   private readonly endpoints = inject(EndpointResolverService);
 
-  getEvents(limit = 50, cameraId?: string) {
-    const params: Record<string, string | number> = { limit };
-    if (cameraId) params['camera_id'] = cameraId;
+  getEvents(limit = 50, minDurationSec?: number) {
+    let params = new HttpParams().set('limit', limit);
+    if (minDurationSec && minDurationSec > 0) {
+      params = params.set('min_duration_sec', minDurationSec);
+    }
     return this.http.get<{ events: DetectionEvent[] }>(this.endpoints.apiUrl('/events'), {
       params,
     });
+  }
+
+  getStorageStatus() {
+    return this.http.get<StorageStatus>(this.endpoints.apiUrl('/events/storage'));
   }
 
   deleteEvent(eventId: string) {
     return this.http.delete<{ ok: boolean }>(this.endpoints.apiUrl(`/events/${eventId}`));
   }
 
-  deleteAllEvents() {
-    return this.http.delete<{ ok: boolean }>(this.endpoints.apiUrl('/events'));
-  }
-
-  getStorage() {
-    return this.http.get<StorageStatus>(this.endpoints.apiUrl('/events/storage'));
+  bulkDeleteEvents(eventIds: string[]) {
+    return this.http.post<{ ok: boolean; deleted_count: number }>(
+      this.endpoints.apiUrl('/events/bulk-delete'),
+      { event_ids: eventIds }
+    );
   }
 }

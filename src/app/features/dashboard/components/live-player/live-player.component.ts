@@ -2,6 +2,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  computed,
   effect,
   inject,
   input,
@@ -17,6 +18,7 @@ import { ButtonModule } from 'primeng/button';
 import {
   CameraConfig,
   CameraLiveStatus,
+  CameraStreamMetrics,
   OperationMode,
   StreamQuality,
 } from '../../../../core/models/nvr.models';
@@ -46,6 +48,7 @@ export class LivePlayerComponent {
   readonly activeCamera = input<CameraLiveStatus | null>(null);
   readonly activeConfig = input<CameraConfig | null>(null);
   readonly streamUrl = input<string>('');
+  readonly streamMetrics = input<CameraStreamMetrics | null>(null);
   readonly selectedQuality = input<StreamQuality>('auto');
   readonly activeQualityLabel = input<string>('Auto (HD)');
   readonly operationMode = input<OperationMode>('record_tracking');
@@ -66,6 +69,17 @@ export class LivePlayerComponent {
 
   readonly streamError = signal<boolean>(false);
   readonly fsTargetId = 'sentinel-live-stream';
+
+  readonly telemetryLabel = computed(() => {
+    const m = this.streamMetrics();
+    if (!m) return '';
+    const fps = m.stream_fps > 0 ? m.stream_fps : m.rtsp_fps;
+    const speed =
+      m.transfer_kb_s >= 1024
+        ? `${(m.transfer_kb_s / 1024).toFixed(2)} MB/s`
+        : `${m.transfer_kb_s.toFixed(0)} KB/s`;
+    return `${m.resolution} · ${fps.toFixed(1)} FPS · ${speed}`;
+  });
 
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
