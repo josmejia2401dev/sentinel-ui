@@ -49,9 +49,12 @@ export class DashboardComponent implements OnInit {
   readonly savingHome = signal<boolean>(false);
   readonly reconnectingCamera = signal<boolean>(false);
   readonly streamNonce = signal<number>(0);
+  readonly streamSuspended = signal<boolean>(false);
 
   readonly playerVisible = signal<boolean>(false);
   readonly activeEvent = signal<DetectionEvent | null>(null);
+
+  private switchStreamTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly activeCamera = computed(
     () => this.cameras().find((c) => c.id === this.selectedCamId()) || null
@@ -71,7 +74,7 @@ export class DashboardComponent implements OnInit {
 
   readonly streamUrl = computed(() => {
     const id = this.selectedCamId();
-    if (!id) return '';
+    if (!id || this.streamSuspended()) return '';
     const effective = this.qualityService.effectiveQuality();
     const nonce = this.streamNonce();
     return this.endpoints.streamUrl(id, effective, nonce > 0 ? nonce : undefined);
@@ -91,7 +94,23 @@ export class DashboardComponent implements OnInit {
     this.destroyRef.onDestroy(() => {
       clearInterval(eventsTimer);
       clearInterval(metricsTimer);
+      if (this.switchStreamTimer) {
+        clearTimeout(this.switchStreamTimer);
+      }
     });
+  }
+
+  private restartStreamSocket(): void {
+    if (this.switchStreamTimer) {
+      clearTimeout(this.switchStreamTimer);
+    }
+    // Libera el socket MJPEG anterior de inmediato en Chrome/WebKit antes de abrir el nuevo perfil
+    this.streamSuspended.set(true);
+    this.switchStreamTimer = setTimeout(() => {
+      this.streamNonce.update((n) => n + 1);
+      this.streamSuspended.set(false);
+      setTimeout(() => this.loadMetrics(), 700);
+    }, 80);
   }
 
   loadCameras(): void {
@@ -108,7 +127,8 @@ export class DashboardComponent implements OnInit {
   loadMetrics(): void {
     const camId = this.selectedCamId();
     if (!camId) return;
-    this.cameraService.getCameraMetrics(camId).subscribe({
+    const quality = this.qualityService.effectiveQuality();
+    this.cameraService.getCameraMetrics(camId, quality).subscribe({
       next: (metrics) => this.streamMetrics.set(metrics),
       error: () => this.streamMetrics.set(null),
     });
@@ -118,17 +138,18 @@ export class DashboardComponent implements OnInit {
     this.selectedCamId.set(camId);
     this.streamMetrics.set(null);
     this.loadEvents();
-    this.loadMetrics();
+    this.restartStreamSocket();
   }
 
   onQualityChange(quality: StreamQuality): void {
     this.qualityService.setQuality(quality);
-    this.streamNonce.update((n) => n + 1);
+    this.streamMetrics.set(null);
+    this.restartStreamSocket();
   }
 
   onStreamRetry(): void {
     this.qualityService.reportStreamDegradation();
-    this.streamNonce.update((n) => n + 1);
+    this.restartStreamSocket();
   }
 
   reconnectCamera(restartBackend: boolean): void {
@@ -136,9 +157,8 @@ export class DashboardComponent implements OnInit {
     if (!camId) return;
 
     if (!restartBackend) {
-      this.streamNonce.update((n) => n + 1);
+      this.restartStreamSocket();
       this.loadCameras();
-      this.loadMetrics();
       return;
     }
 
@@ -147,9 +167,8 @@ export class DashboardComponent implements OnInit {
       next: () => {
         setTimeout(() => {
           this.reconnectingCamera.set(false);
-          this.streamNonce.update((n) => n + 1);
+          this.restartStreamSocket();
           this.loadCameras();
-          this.loadMetrics();
           this.toast.add({
             severity: 'success',
             summary: 'Cámara reconectada',
@@ -159,7 +178,7 @@ export class DashboardComponent implements OnInit {
       },
       error: (err) => {
         this.reconnectingCamera.set(false);
-        this.streamNonce.update((n) => n + 1);
+        this.restartStreamSocket();
         this.toast.add({
           severity: 'warn',
           summary: 'Stream refrescado',

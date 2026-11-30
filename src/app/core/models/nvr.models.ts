@@ -4,9 +4,13 @@ export type OperationMode = 'live_only' | 'record_fixed' | 'record_tracking';
 
 export interface CameraStreamMetrics {
   camera_id: string;
+  quality?: string;
   connected: boolean;
   rtsp_fps: number;
   stream_fps: number;
+  source_width?: number;
+  source_height?: number;
+  source_resolution?: string;
   width: number;
   height: number;
   resolution: string;
@@ -42,6 +46,7 @@ export interface DetectionConfig {
   notify_only_unknown: boolean;
   detect_motion: boolean;
   min_motion_area: number;
+  track_animals?: boolean;
 }
 
 export interface CameraConfig {
@@ -79,7 +84,13 @@ export interface VideoMetadata {
   duration_sec?: number;
 }
 
-export type EventClassification = 'household' | 'known' | 'unidentified' | 'dangerous' | 'motion';
+export type EventClassification =
+  | 'household'
+  | 'known'
+  | 'unidentified'
+  | 'dangerous'
+  | 'animal'
+  | 'motion';
 
 export interface DetectionEvent {
   event_id: string;

@@ -78,7 +78,15 @@ export class LivePlayerComponent {
       m.transfer_kb_s >= 1024
         ? `${(m.transfer_kb_s / 1024).toFixed(2)} MB/s`
         : `${m.transfer_kb_s.toFixed(0)} KB/s`;
-    return `${m.resolution} · ${fps.toFixed(1)} FPS · ${speed}`;
+
+    const sel = this.selectedQuality();
+    const srcW = m.source_width ?? 0;
+    const limitedByCamera =
+      srcW > 0 && ((sel === 'hd' && srcW < 1000) || (sel === 'fhd' && srcW < 1600));
+    const sourceHint =
+      limitedByCamera && m.source_resolution ? ` · Cámara ${m.source_resolution}` : '';
+
+    return `${m.resolution} · ${fps.toFixed(1)} FPS · ${speed}${sourceHint}`;
   });
 
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;

@@ -21,15 +21,17 @@ export class EventBadgeComponent {
     if (type === 'household') return names ? `CASA (${names})` : 'CASA';
     if (type === 'known') return names ? `CONOCIDO (${names})` : 'CONOCIDO';
     if (type === 'dangerous') return names ? `PELIGROSO (${names})` : 'PELIGROSO';
+    if (type === 'animal') return names ? `ANIMAL (${names})` : 'ANIMAL';
     if (type === 'motion') return 'MOVIMIENTO';
     return names ? `DESCONOCIDO (${names})` : 'DESCONOCIDO';
   });
 
-  readonly severity = computed<'success' | 'warn' | 'danger' | 'info'>(() => {
+  readonly severity = computed<'success' | 'secondary' | 'warn' | 'danger' | 'info'>(() => {
     const type = this.eventType();
     if (type === 'household') return 'success';
     if (type === 'known') return 'info';
     if (type === 'dangerous') return 'danger';
+    if (type === 'animal') return 'secondary';
     return 'warn';
   });
 }

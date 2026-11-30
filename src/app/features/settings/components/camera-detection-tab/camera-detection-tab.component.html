@@ -17,7 +17,7 @@
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
     <div class="flex flex-col gap-1.5">
       <label class="text-xs font-medium text-slate-300">Cola post-detección (seg)</label>
-      <p-inputNumber [(ngModel)]="camera().detection.post_detection_sec" [min]="3" [max]="120" />
+      <p-inputNumber [(ngModel)]="camera().detection.post_detection_sec" [min]="30" [max]="180" />
     </div>
     <div class="flex flex-col gap-1.5">
       <label class="text-xs font-medium text-slate-300">Cooldown alertas (seg)</label>
@@ -25,22 +25,64 @@
     </div>
     <div class="flex flex-col gap-1.5">
       <label class="text-xs font-medium text-slate-300">Duración máx. clip (seg)</label>
-      <p-inputNumber [(ngModel)]="camera().detection.max_clip_duration_sec" [min]="15" [max]="1800" />
+      <p-inputNumber [(ngModel)]="camera().detection.max_clip_duration_sec" [min]="60" [max]="1800" />
     </div>
   </div>
 
   <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
     <div>
       <div class="text-sm font-medium text-white">Grabar Clip MP4 Automáticamente</div>
-      <div class="text-xs text-slate-400">Guarda video HD + audio AAC sin recodificar</div>
+      <div class="text-xs text-slate-400">Espera 30s sin movimiento antes de cerrar el video</div>
     </div>
     <p-toggleswitch [(ngModel)]="camera().detection.record_clip" />
   </div>
 
+  <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 flex flex-col gap-3">
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <div class="text-sm font-medium text-white">Identificar y Grabar Animales (YOLOv11)</div>
+        <div class="text-xs text-slate-400">
+          Reconoce mascotas y animales sin confundirlos con personas desconocidas
+        </div>
+      </div>
+      <p-toggleswitch [(ngModel)]="detectAnimals" />
+    </div>
+
+    @if (detectAnimals) {
+      <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800/80">
+        @for (animal of animalOptions; track animal.id) {
+          <button
+            type="button"
+            (click)="toggleAnimalClass(animal.id)"
+            [class]="
+              isAnimalSelected(animal.id)
+                ? 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-purple-500/70 bg-purple-500/20 text-purple-200 transition'
+                : 'px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-slate-900 text-slate-400 hover:text-slate-200 transition'
+            "
+          >
+            {{ animal.label }}
+          </button>
+        }
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+        <div>
+          <div class="text-xs font-medium text-slate-200">Seguir animales con motores PTZ</div>
+          <div class="text-[11px] text-slate-400">
+            Si está apagado, graba el video del animal pero reserva el movimiento PTZ solo para personas
+          </div>
+        </div>
+        <p-toggleswitch [(ngModel)]="trackAnimals" />
+      </div>
+    }
+  </div>
+
   <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
     <div>
-      <div class="text-sm font-medium text-white">Silenciar Alertas de Residentes (Casa)</div>
-      <div class="text-xs text-slate-400">No envía notificaciones externas cuando detecta personas del hogar</div>
+      <div class="text-sm font-medium text-white">Silenciar Alertas de Residentes y Animales</div>
+      <div class="text-xs text-slate-400">
+        Solo envía notificaciones externas cuando detecta personas desconocidas o peligrosas
+      </div>
     </div>
     <p-toggleswitch [(ngModel)]="camera().detection.notify_only_unknown" />
   </div>
@@ -48,7 +90,9 @@
   <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-800">
     <div>
       <div class="text-sm font-medium text-white">Detección y Rastreo de Movimiento (MOG2)</div>
-      <div class="text-xs text-slate-400">Dispara grabación y seguimiento PTZ por movimiento general</div>
+      <div class="text-xs text-slate-400">
+        Con filtro anti-faros nocturnos para evitar falsas grabaciones por luces de vehículos
+      </div>
     </div>
     <p-toggleswitch [(ngModel)]="camera().detection.detect_motion" />
   </div>

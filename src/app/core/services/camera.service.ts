@@ -1,10 +1,11 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import {
   CameraConfig,
   CameraLiveStatus,
   CameraNetworkInfo,
   CameraStreamMetrics,
+  StreamQuality,
 } from '../models/nvr.models';
 import { EndpointResolverService } from './endpoint-resolver.service';
 
@@ -17,8 +18,15 @@ export class CameraService {
     return this.http.get<{ cameras: CameraLiveStatus[] }>(this.endpoints.apiUrl('/cameras'));
   }
 
-  getCameraMetrics(camId: string) {
-    return this.http.get<CameraStreamMetrics>(this.endpoints.apiUrl(`/cameras/${camId}/metrics`));
+  getCameraMetrics(camId: string, quality?: StreamQuality) {
+    let params = new HttpParams();
+    if (quality) {
+      params = params.set('quality', quality);
+    }
+    return this.http.get<CameraStreamMetrics>(
+      this.endpoints.apiUrl(`/cameras/${camId}/metrics`),
+      { params }
+    );
   }
 
   getAllConfigs() {

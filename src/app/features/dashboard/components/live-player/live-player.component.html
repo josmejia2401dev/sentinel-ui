@@ -82,15 +82,22 @@
   [class.sentinel-fullscreen-stage]="isFullscreen()"
   class="relative bg-black rounded-xl overflow-hidden aspect-video border border-slate-800/90 flex items-center justify-center group"
 >
-  @if (streamUrl()) {
-    <img
-      data-testid="live-stream-img"
-      [src]="streamUrl()"
-      alt="Video en vivo"
-      (load)="onStreamLoad()"
-      (error)="onStreamError()"
-      class="w-full h-full object-contain select-none"
-    />
+  @if (selectedCamId()) {
+    @if (streamUrl()) {
+      <img
+        data-testid="live-stream-img"
+        [src]="streamUrl()"
+        alt="Video en vivo"
+        (load)="onStreamLoad()"
+        (error)="onStreamError()"
+        class="w-full h-full object-contain select-none"
+      />
+    } @else {
+      <div class="flex flex-col items-center gap-2 text-slate-400 text-xs">
+        <i class="pi pi-spin pi-spinner text-blue-400 text-lg"></i>
+        <span>Aplicando calidad...</span>
+      </div>
+    }
 
     <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
       <span
