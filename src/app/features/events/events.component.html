@@ -1,76 +1,79 @@
-<div class="flex flex-col gap-5">
-  <div class="sentinel-surface rounded-2xl p-4 flex flex-col gap-4">
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div>
-        <h2 class="text-lg font-semibold text-white">Grabaciones y Eventos</h2>
-        <p class="text-xs text-slate-400">
-          Almacenamiento: {{ storage().used_gb }} GB / {{ storage().max_gb }} GB ({{ storage().percent }}%)
-        </p>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-3">
-        <!-- Filtro de duración mínima (Mínimo 1 min) -->
-        <div class="flex items-center gap-2 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-700/80">
-          <i class="pi pi-clock text-blue-400 text-xs"></i>
-          <select
-            data-testid="min-duration-select"
-            aria-label="Duración mínima"
-            [ngModel]="minDurationSec()"
-            (ngModelChange)="onMinDurationChange($event)"
-            class="bg-transparent text-xs font-medium text-slate-200 focus:outline-none cursor-pointer pr-1"
-          >
-            <option [ngValue]="0" class="bg-slate-900 text-slate-100">Todos los videos</option>
-            <option [ngValue]="60" class="bg-slate-900 text-slate-100">Mínimo 1 min (≥ 60s)</option>
-            <option [ngValue]="120" class="bg-slate-900 text-slate-100">Mínimo 2 min (≥ 120s)</option>
-            <option [ngValue]="300" class="bg-slate-900 text-slate-100">Mínimo 5 min (≥ 300s)</option>
-          </select>
-        </div>
-
-        <div class="w-40 sm:w-48">
-          <p-progressBar [value]="storage().percent" [showValue]="false" styleClass="h-2" />
-        </div>
-
-        <p-button
-          icon="pi pi-refresh"
-          label="Actualizar"
-          severity="secondary"
-          [outlined]="true"
-          size="small"
-          (onClick)="loadAll()"
-        />
-      </div>
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5">
+  <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+    <div>
+      <h1 class="text-xl font-bold text-white">Historial de Grabaciones y Evidencia</h1>
+      <p class="text-xs text-slate-400">
+        Miniaturas HD, metadatos del archivo MP4 y eliminación directa o masiva de videos
+      </p>
     </div>
 
-    <!-- Barra de selección múltiple y Seleccionar Todo -->
-    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800/80">
-      <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-300 cursor-pointer select-none">
-        <input
-          type="checkbox"
-          data-testid="select-all-events-checkbox"
-          [checked]="allSelected()"
-          [disabled]="events().length === 0"
-          (change)="toggleSelectAll()"
-          class="w-4 h-4 rounded accent-blue-500 cursor-pointer"
-        />
-        <span>Seleccionar todo ({{ events().length }})</span>
-      </label>
-
-      <div class="flex items-center gap-2">
-        @if (selectedIds().length > 0) {
-          <span class="text-xs text-slate-400">
-            {{ selectedIds().length }} seleccionado(s)
-          </span>
-          <p-button
-            data-testid="bulk-delete-events-btn"
-            icon="pi pi-trash"
-            [label]="'Eliminar seleccionados (' + selectedIds().length + ')'"
-            severity="danger"
-            size="small"
-            [loading]="deletingBulk()"
-            (onClick)="confirmBulkDelete()"
-          />
-        }
+    <div class="flex flex-wrap items-center gap-2.5">
+      <div class="flex items-center gap-2 bg-slate-950 px-3 py-2 rounded-lg border border-slate-700/80">
+        <i class="pi pi-clock text-blue-400 text-xs"></i>
+        <select
+          data-testid="min-duration-select"
+          aria-label="Duración mínima"
+          [ngModel]="minDurationSec()"
+          (ngModelChange)="onMinDurationChange($event)"
+          class="bg-transparent text-xs font-medium text-slate-200 focus:outline-none cursor-pointer pr-1"
+        >
+          <option [ngValue]="0" class="bg-slate-900 text-slate-100">Todos los videos</option>
+          <option [ngValue]="60" class="bg-slate-900 text-slate-100">Mínimo 1 min (≥ 60s)</option>
+          <option [ngValue]="120" class="bg-slate-900 text-slate-100">Mínimo 2 min (≥ 120s)</option>
+          <option [ngValue]="300" class="bg-slate-900 text-slate-100">Mínimo 5 min (≥ 300s)</option>
+        </select>
       </div>
+
+      <p-select
+        [options]="cameraFilterOptions()"
+        [(ngModel)]="selectedCameraFilter"
+        optionLabel="name"
+        optionValue="id"
+        placeholder="Todas las cámaras"
+        [showClear]="true"
+        (onChange)="loadEvents()"
+      />
+      <p-button icon="pi pi-refresh" label="Actualizar" severity="secondary" (onClick)="loadEvents()" />
+      <p-button
+        icon="pi pi-trash"
+        label="Vaciar Todo"
+        severity="danger"
+        [outlined]="true"
+        [disabled]="events().length === 0"
+        (onClick)="confirmDeleteAll()"
+      />
+    </div>
+  </div>
+
+  <!-- Barra de selección múltiple y Seleccionar Todo -->
+  <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800/80">
+    <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-300 cursor-pointer select-none">
+      <input
+        type="checkbox"
+        data-testid="select-all-events-checkbox"
+        [checked]="allSelected()"
+        [disabled]="events().length === 0"
+        (change)="toggleSelectAll()"
+        class="w-4 h-4 rounded accent-blue-500 cursor-pointer"
+      />
+      <span>Seleccionar todo ({{ events().length }})</span>
+    </label>
+
+    <div class="flex items-center gap-2">
+      @if (selectedIds().length > 0) {
+        <span class="text-xs text-slate-400">
+          {{ selectedIds().length }} seleccionado(s)
+        </span>
+        <p-button
+          data-testid="bulk-delete-events-btn"
+          icon="pi pi-trash"
+          [label]="'Eliminar seleccionados (' + selectedIds().length + ')'"
+          severity="danger"
+          size="small"
+          [loading]="deletingBulk()"
+          (onClick)="confirmBulkDelete()"
+        />
+      }
     </div>
   </div>
 
@@ -78,7 +81,7 @@
     [events]="events()"
     [selectedIds]="selectedIds()"
     (toggleSelection)="toggleSelectOne($event)"
-    (playRequested)="openPlayer($event)"
+    (previewRequested)="openPreview($event)"
     (deleteRequested)="confirmDelete($event)"
   />
 </div>

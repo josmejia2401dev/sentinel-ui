@@ -8,8 +8,11 @@ export class EventService {
   private readonly http = inject(HttpClient);
   private readonly endpoints = inject(EndpointResolverService);
 
-  getEvents(limit = 50, minDurationSec?: number) {
+  getEvents(limit = 50, cameraId?: string, minDurationSec?: number) {
     let params = new HttpParams().set('limit', limit);
+    if (cameraId) {
+      params = params.set('camera_id', cameraId);
+    }
     if (minDurationSec && minDurationSec > 0) {
       params = params.set('min_duration_sec', minDurationSec);
     }
@@ -18,16 +21,12 @@ export class EventService {
     });
   }
 
-  getStorage() {
-    return this.http.get<StorageStatus>(this.endpoints.apiUrl('/events/storage'));
-  }
-
-  getStorageStatus() {
-    return this.getStorage();
-  }
-
   deleteEvent(eventId: string) {
     return this.http.delete<{ ok: boolean }>(this.endpoints.apiUrl(`/events/${eventId}`));
+  }
+
+  deleteAllEvents() {
+    return this.http.delete<{ ok: boolean }>(this.endpoints.apiUrl('/events'));
   }
 
   bulkDeleteEvents(eventIds: string[]) {
@@ -35,5 +34,13 @@ export class EventService {
       this.endpoints.apiUrl('/events/bulk-delete'),
       { event_ids: eventIds }
     );
+  }
+
+  getStorage() {
+    return this.http.get<StorageStatus>(this.endpoints.apiUrl('/events/storage'));
+  }
+
+  getStorageStatus() {
+    return this.getStorage();
   }
 }
