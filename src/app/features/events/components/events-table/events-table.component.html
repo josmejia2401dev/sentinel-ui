@@ -19,7 +19,7 @@
   </ng-template>
 
   <ng-template pTemplate="body" let-ev>
-    <tr [class.bg-blue-950/25]="isSelected(ev.event_id)">
+    <tr [class]="isSelected(ev.event_id) ? 'bg-blue-950/25' : ''">
       <td>
         <input
           type="checkbox"
