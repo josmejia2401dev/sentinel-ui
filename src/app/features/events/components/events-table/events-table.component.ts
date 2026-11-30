@@ -2,6 +2,7 @@ import { Component, input, output } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
+import { TooltipModule } from 'primeng/tooltip';
 import { DetectionEvent } from '../../../../core/models/nvr.models';
 import { EventBadgeComponent } from '../../../../shared/components/event-badge/event-badge.component';
 import { MediaUrlPipe } from '../../../../shared/pipes/media-url.pipe';
@@ -9,7 +10,7 @@ import { MediaUrlPipe } from '../../../../shared/pipes/media-url.pipe';
 @Component({
   selector: 'app-events-table',
   standalone: true,
-  imports: [DatePipe, TableModule, ButtonModule, EventBadgeComponent, MediaUrlPipe],
+  imports: [DatePipe, TableModule, ButtonModule, TooltipModule, EventBadgeComponent, MediaUrlPipe],
   templateUrl: './events-table.component.html',
   styleUrl: './events-table.component.css',
 })

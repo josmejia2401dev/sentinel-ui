@@ -41,7 +41,9 @@
           {{ ev.timestamp * 1000 | date: 'dd/MM/yyyy HH:mm:ss' }}
         </td>
         <td class="text-xs text-slate-300">{{ ev.camera_name }}</td>
-        <td><app-event-badge [type]="ev.event_type" /></td>
+        <td>
+          <app-event-badge [type]="ev.event_type"></app-event-badge>
+        </td>
         <td class="text-xs text-slate-400">
           @if (ev.is_live) {
             <span class="text-red-400 font-semibold">GRABANDO...</span>
@@ -65,7 +67,7 @@
               severity="info"
               pTooltip="Reproducir"
               (onClick)="playRequested.emit(ev)"
-            />
+            ></p-button>
             <p-button
               icon="pi pi-trash"
               [rounded]="true"
@@ -73,7 +75,7 @@
               severity="danger"
               pTooltip="Eliminar"
               (onClick)="deleteRequested.emit(ev)"
-            />
+            ></p-button>
           </div>
         </td>
       </tr>
