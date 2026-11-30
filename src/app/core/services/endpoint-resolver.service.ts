@@ -13,6 +13,7 @@ export class EndpointResolverService {
   private readonly runtimeCfg =
     typeof window !== 'undefined' ? window.__SENTINEL_CONFIG__ : undefined;
 
+  readonly apiPrefix = normalizePrefix(this.runtimeCfg?.apiPrefix || SENTINEL_API_PREFIX);
   readonly networkMode = signal<NetworkMode>(this.runtimeCfg?.networkMode || 'auto');
 
   readonly resolved = computed(() => {
@@ -32,20 +33,22 @@ export class EndpointResolverService {
     });
   });
 
-  readonly apiPrefix = computed(() =>
-    normalizePrefix(this.runtimeCfg?.apiPrefix || SENTINEL_API_PREFIX)
-  );
+  readonly origin = computed(() => this.resolved().origin);
 
-  readonly apiBaseUrl = computed(() => `${this.resolved().origin}${this.apiPrefix()}`);
+  readonly resolvedMode = computed(() => this.resolved().resolvedMode);
+
+  readonly apiBaseUrl = computed(() => `${this.origin()}${this.apiPrefix}`);
 
   readonly mediaBaseUrl = computed(() => `${this.apiBaseUrl()}/media`);
 
-  readonly modeLabel = computed(() => {
-    const m = this.resolved().resolvedMode;
+  readonly networkBadgeLabel = computed(() => {
+    const m = this.resolvedMode();
     if (m === 'dev') return 'Local';
     if (m === 'lan') return 'LAN 192.168.1.55';
     return 'Tailscale';
   });
+
+  readonly modeLabel = this.networkBadgeLabel;
 
   setNetworkMode(mode: NetworkMode): void {
     this.networkMode.set(mode);

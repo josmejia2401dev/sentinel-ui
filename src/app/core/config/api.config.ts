@@ -50,6 +50,10 @@ export function setStoredAuthToken(token: string | null): void {
   }
 }
 
+export function isLocalDevProxy(hostname: string, port: string): boolean {
+  return (hostname === 'localhost' || hostname === '127.0.0.1') && port === '4200';
+}
+
 export function isLocalHost(hostname: string): boolean {
   return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
 }

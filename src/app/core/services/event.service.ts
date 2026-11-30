@@ -18,8 +18,12 @@ export class EventService {
     });
   }
 
-  getStorageStatus() {
+  getStorage() {
     return this.http.get<StorageStatus>(this.endpoints.apiUrl('/events/storage'));
+  }
+
+  getStorageStatus() {
+    return this.getStorage();
   }
 
   deleteEvent(eventId: string) {
